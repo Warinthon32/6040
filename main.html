@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เครื่องคำนวณโครงการ 60:40</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Kanit',sans-serif;
+}
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#6dd5ed,#2193b0);
+    padding:20px;
+}
+.card{
+    width:360px;
+    background:rgba(255,255,255,.18);
+    backdrop-filter:blur(15px);
+    border-radius:28px;
+    padding:28px;
+    box-shadow:0 20px 45px rgba(0,0,0,.2);
+    border:1px solid rgba(255,255,255,.2);
+}
+h1{
+    text-align:center;
+    color:#fff;
+    margin-bottom:25px;
+    font-size:28px;
+    font-weight:700;
+}
+.box{
+    margin-bottom:16px;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 8px 15px rgba(0,0,0,.08);
+}
+.label{
+    padding:12px;
+    text-align:center;
+    font-size:20px;
+    color:#222;
+}
+.customer{background:#dbeeff;}
+.gov{background:#ffd8b5;}
+.total{background:#b9f6a5;}
+input{
+    width:100%;
+    border:none;
+    outline:none;
+    text-align:center;
+    font-size:42px;
+    padding:18px;
+    background:#ffffff;
+    color:#222;
+}
+.sign{
+    text-align:center;
+    color:white;
+    font-size:34px;
+    margin:4px 0 12px;
+    font-weight:bold;
+}
+button{
+    width:100%;
+    margin-top:15px;
+    padding:14px;
+    border:none;
+    border-radius:15px;
+    background:#ffffff;
+    cursor:pointer;
+    font-size:18px;
+    transition:.2s;
+}
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 15px rgba(0,0,0,.15);
+}
+.footer{
+    margin-top:18px;
+    text-align:center;
+    color:#eef;
+    font-size:14px;
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>🧮 โครงการ 60 : 40</h1>
+    <div class="box">
+        <div class="label customer">เงินลูกค้า</div>
+        <input type="number" id="customer" placeholder="0.00" oninput="calc('customer')">
+    </div>
+    <div class="sign">+</div>
+    <div class="box">
+        <div class="label gov">เงินรัฐ</div>
+        <input type="number" id="gov" placeholder="0.00" oninput="calc('gov')">
+    </div>
+    <div class="sign">=</div>
+    <div class="box">
+        <div class="label total">ยอดรวมที่ใช้ได้</div>
+        <input type="number" id="total" placeholder="0.00" oninput="calc('total')">
+    </div>
+    <button onclick="clearAll()">🧹 ล้างข้อมูล</button>
+    <div class="footer">
+        รัฐช่วยจ่าย 60% แต่ไม่เกิน 200 บาท
+    </div>
+</div>
+<script>
+const customerInput = document.getElementById("customer");
+const govInput = document.getElementById("gov");
+const totalInput = document.getElementById("total");
+let updating = false;
+function round2(n){
+    return Math.round(n*100)/100;
+}
+function calc(source){
+    if(updating) return;
+    updating = true;
+    let customer = parseFloat(customerInput.value) || 0;
+    let gov = parseFloat(govInput.value) || 0;
+    let total = parseFloat(totalInput.value) || 0;
+    if(source === "total"){
+        gov = total * 0.6;
+        if(gov > 200) gov = 200;
+        customer = total - gov;
+    }
+    if(source === "gov"){
+        if(gov > 200) gov = 200;
+        total = gov / 0.6;
+        customer = total - gov;
+    }
+    if(source === "customer"){
+        if(customer <= 133.3333){
+            total = customer / 0.4;
+            gov = total * 0.6;
+        }else{
+            gov = 200;
+            total = customer + gov;
+        }
+    }
+    customerInput.value = round2(customer);
+    govInput.value = round2(gov);
+    totalInput.value = round2(total);
+    updating = false;
+}
+function clearAll(){
+    customerInput.value = "";
+    govInput.value = "";
+    totalInput.value = "";
+}
+</script>
